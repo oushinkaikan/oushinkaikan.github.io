@@ -25,7 +25,25 @@
     .placeholder{display:inline-block;background:#fff1c9;color:#70551a;border:1px solid #ead59b;border-radius:5px;padding:1px 6px;font-size:.78rem}
     @media(max-width:850px){nav{display:none;position:absolute;top:82px;left:0;right:0;background:#fffaf8;padding:18px 24px 25px;box-shadow:0 12px 20px #0001;flex-direction:column;align-items:stretch;gap:0}nav.open{display:flex}nav a{padding:12px;border-bottom:1px solid var(--line)}.menu-btn{display:block}.nav-cta{display:none}.hero-inner{grid-template-columns:1fr;padding:55px 0 75px}.hero-visual{height:300px;max-width:500px;width:100%;margin:auto}.hero{min-height:unset}.about-grid,.schedule{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.event-banner{align-items:flex-start;flex-direction:column}}
     @media(max-width:560px){.wrap{width:min(100% - 28px,var(--max))}.nav{height:72px}.brand{min-width:0}.brand-mark{width:46px;height:46px}.brand strong{font-size:1.35rem}.hero h1{font-size:2.55rem}.hero p{font-size:.94rem}.hero-visual{height:260px}.quick-grid{grid-template-columns:1fr}.quick-item{border-right:0;border-bottom:1px solid var(--line);padding:14px}.quick-item:last-child{border-bottom:0}section{padding:62px 0}.cards{grid-template-columns:1fr}.points{grid-template-columns:1fr}.event-banner{padding:27px}.event-banner h2{font-size:1.6rem}.footer-top{flex-direction:column}.schedule-table th,.schedule-table td{padding:12px 10px;font-size:.82rem}}
-  </style>
+  .hero {
+  background: url("IMG_5775.png") center right / cover no-repeat !important;
+}
+.hero-visual {
+  display: none !important;
+}
+.hero-inner {
+  display: block !important;
+  min-height: 520px;
+}
+.hero-inner > div:first-child {
+  max-width: 55%;
+}
+@media (max-width: 560px) {
+  .hero-inner > div:first-child {
+    max-width: 65%;
+  }
+}
+</style>
 </head>
 <body>
   <div class="topbar">福岡県行橋市｜幼児から大人まで通える空手道場</div>
