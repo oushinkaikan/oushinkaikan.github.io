@@ -80,6 +80,32 @@
     line-height: 1.9 !important;
   }
 }
+.hero {
+  background: linear-gradient(90deg, rgba(32,20,29,.7), transparent), url("IMG_5775.jpeg") center right / cover no-repeat !important;
+}
+.hero::before, .hero::after {
+  display: none !important;
+}
+.hero-visual {
+  display: none !important;
+}
+@media (max-width: 560px) {
+  .hero {
+    background-color: #20141d !important;
+    background-image: linear-gradient(180deg, #20141d 0%, #20141d 38%, rgba(32,20,29,.8) 52%, transparent 80%), url("IMG_5775.jpeg") !important;
+    background-size: 100% 100%, 100% auto !important;
+    background-position: center, center bottom !important;
+    background-repeat: no-repeat !important;
+  }
+  .hero .hero-inner {
+    padding-top: 38px !important;
+    padding-bottom: 210px !important;
+    min-height: 0 !important;
+  }
+  .hero .hero-inner > div:first-child {
+    max-width: 100% !important;
+  }
+}
 </style>
 </head>
 <body>
