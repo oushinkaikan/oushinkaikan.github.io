@@ -72,12 +72,104 @@ footer {
 <main>
 <section class="activity" id="activities">
 <h2>🌸 活動記録</h2>
-<p>現在、活動記録は準備中です。</p>
-<p>今後、日々の稽古風景や活動の様子をお届けします。</p>
+<div id="activityList">
+  <p>活動記録を読み込み中...</p>
+</div>
 </section>
 <a class="button" href="./admin.html">🔒 管理者ログイン</a>
 <a class="button back" href="./index.html">ホームページへ戻る</a>
 </main>
-<footer>© YOUSHINKAIKAN 桜神會館</footer>
+<footer>
+  
+  © YOUSHINKAIKAN 桜神會館</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const db = supabase.createClient(
+
+  "https://uogmkdqagplzivxmkheg.supabase.co",
+
+  "sb_publishable_kuF6K9K8GqE70mHGBow9jQ_Xw67fQsd"
+
+);
+
+async function loadActivities() {
+
+  const list = document.getElementById("activityList");
+
+  const { data, error } = await db
+
+    .from("activities")
+
+    .select("*")
+
+    .order("practice_date", { ascending: false });
+
+  if (error) {
+
+    list.textContent = "活動記録を読み込めませんでした。";
+
+    return;
+
+  }
+
+  list.replaceChildren();
+
+  if (!data.length) {
+
+    list.textContent = "まだ活動記録はありません。";
+
+    return;
+
+  }
+
+  data.forEach(item => {
+
+    const card = document.createElement("article");
+
+    card.style.cssText = "padding:20px 0;border-bottom:1px solid #edc3d0;";
+
+    const date = document.createElement("p");
+
+    date.textContent = item.practice_date + " ｜ " + item.dojo;
+
+    const title = document.createElement("h3");
+
+    title.textContent = item.title;
+
+    const comment = document.createElement("p");
+
+    comment.textContent = item.comment;
+
+    comment.style.whiteSpace = "pre-wrap";
+
+    card.append(date, title, comment);
+
+    (Array.isArray(item.images) ? item.images : []).forEach(url => {
+
+      const img = document.createElement("img");
+
+      img.src = url;
+
+      img.alt = "活動写真";
+
+      img.loading = "lazy";
+
+      img.style.cssText = "width:100%;border-radius:10px;margin-top:10px;";
+
+      card.appendChild(img);
+
+    });
+
+    list.appendChild(card);
+
+  });
+
+}
+
+loadActivities();
+
+</script>
 </body>
 </html>
