@@ -1,38 +1,225 @@
 <!DOCTYPE html>
+
 <html lang="ja">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>管理者ページ | 桜神會館</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+
+* { box-sizing: border-box; }
+
 body {
+
   font-family: sans-serif;
+
   background: #fff5f7;
+
   color: #333;
+
   margin: 0;
+
   padding: 30px 20px;
+
 }
+
 main {
+
   max-width: 480px;
+
   margin: 40px auto;
+
   background: white;
+
   padding: 30px;
+
   border-radius: 16px;
+
   box-shadow: 0 4px 20px #00000010;
+
   text-align: center;
+
 }
-h1 { color: #a83c60; }
-a { color: #a83c60; }
+
+h1, a { color: #a83c60; }
+
+input, button {
+
+  width: 100%;
+
+  padding: 14px;
+
+  margin: 8px 0;
+
+  border-radius: 8px;
+
+  font-size: 16px;
+
+}
+
+input { border: 1px solid #ddd; }
+
+button {
+
+  background: #a83c60;
+
+  color: white;
+
+  border: none;
+
+  cursor: pointer;
+
+}
+
+#message {
+
+  color: #a83c60;
+
+  overflow-wrap: anywhere;
+
+}
+
 </style>
+
 </head>
+
 <body>
+
 <main>
+
 <p>🌸 YOUSHINKAIKAN 🌸</p>
-<h1>桜神會館</h1>
-<h2>管理者専用ページ</h2>
-<p>日々の稽古活動状況</p>
-<p>管理者ログイン機能は準備中です。</p>
-<a href="./index.html">ホームページへ戻る</a>
+
+<h1>管理者ページ</h1>
+
+<div id="loginArea">
+
+<p>管理者ログイン</p>
+
+<form id="loginForm">
+
+<input type="email" id="email" placeholder="メールアドレス" required>
+
+<input type="password" id="password" placeholder="パスワード" required>
+
+<button type="submit">ログイン</button>
+
+</form>
+
+</div>
+
+<div id="adminArea" hidden>
+
+<h2>ログイン成功</h2>
+
+<p>活動報告の管理ページ</p>
+
+<button id="logoutButton">ログアウト</button>
+
+</div>
+
+<p id="message"></p>
+
+<a href="index.html">ホームに戻る</a>
+
 </main>
+
+<script>
+
+const db = supabase.createClient(
+
+  "https://uogmkdqagplzivxmkheg.supabase.co",
+
+  "sb_publishable_kuF6K9K8GqE70mHGBow9jQ_Xw67fQsd"
+
+);
+
+const adminId = "5504eb46-2e89-4e76-a4f8-5facceb4b275";
+
+const message = document.getElementById("message");
+
+function showPage(user) {
+
+  const isAdmin = user?.id === adminId;
+
+  document.getElementById("loginArea").hidden = isAdmin;
+
+  document.getElementById("adminArea").hidden = !isAdmin;
+
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+
+  e.preventDefault();
+
+  message.textContent = "確認中...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+
+    email: document.getElementById("email").value.trim(),
+
+    password: document.getElementById("password").value
+
+  });
+
+  if (error) {
+
+    message.textContent = "ログインできませんでした。";
+
+    return;
+
+  }
+
+  if (data.user.id !== adminId) {
+
+    await db.auth.signOut();
+
+    message.textContent = "管理者権限がありません。";
+
+    return;
+
+  }
+
+  document.getElementById("password").value = "";
+
+  message.textContent = "";
+
+  showPage(data.user);
+
+});
+
+document.getElementById("logoutButton").onclick = async () => {
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+
+    message.textContent = "ログアウトできませんでした。";
+
+    return;
+
+  }
+
+  showPage(null);
+
+  message.textContent = "ログアウトしました。";
+
+};
+
+db.auth.getUser().then(({ data }) => {
+
+  showPage(data.user);
+
+});
+
+</script>
+
 </body>
+
 </html>
