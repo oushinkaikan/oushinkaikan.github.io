@@ -123,9 +123,49 @@
       <h2>お知らせ</h2>
       <p>桜神會館からの最新情報をお届けします。</p>
     </div>
-    <div style="background:#fff;border:1px solid #eadce2;border-radius:16px;padding:24px;text-align:center;color:#786970;">
-      現在、新しいお知らせはありません。
-    </div>
+    <details style="background:#fff;border:1px solid #eadce2;border-radius:16px;padding:20px;">
+<summary style="cursor:pointer;color:#c34b76;font-weight:bold;line-height:2;">
+12月の稽古日程について
+</summary>
+<div style="margin-top:20px;">
+<h3 style="text-align:center;">2026年12月</h3>
+<div id="dec-calendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;"></div>
+<script>
+(function(){
+const cal=document.getElementById('dec-calendar');
+const days=['日','月','火','水','木','金','土'];
+days.forEach((day,i)=>{
+const e=document.createElement('div');
+e.textContent=day;
+e.style.cssText='padding:8px 0;font-weight:bold;color:'+(i===0?'#c34b76':i===6?'#477ab5':'#555');
+cal.appendChild(e);
+});
+for(let i=0;i<35;i++){
+const d=i-1;
+const e=document.createElement('div');
+e.style.cssText='padding:12px 0;border-radius:6px;background:#f8f5f6;';
+if(d>=1&&d<=31){
+e.textContent=d;
+if([9,16,23].includes(d))e.style.background='#f8d4e2';
+if([12,19].includes(d))e.style.background='#d9e8fa';
+if(d===13)e.style.background='#ffe0b5';
+if(d===26)e.style.background='#dcebd5';
+}else{e.style.background='transparent';}
+cal.appendChild(e);
+}
+})();
+</script>
+<div style="font-size:14px;line-height:1.9;margin-top:24px;">
+<p><span style="color:#c34b76;">■</span> 行橋道場【泉小学校】<br>9・16・23日（水）<br>19:30〜21:00<br>※23日は稽古納め・演武会</p>
+<hr style="border:0;border-top:1px solid #eadce2;">
+<p><span style="color:#477ab5;">■</span> みやこ道場【豊津B&amp;G】<br>12・19日（土）<br>18:00〜19:00 白帯重点稽古<br>19:00〜20:00 全帯稽古<br>基本・形重点稽古<br>保護者の稽古参加も可能</p>
+<hr style="border:0;border-top:1px solid #eadce2;">
+<p><span style="color:#d38a32;">■</span> 大会<br>13日（日）<br>極會チャンピオン決定戦<br>宇美武道場</p>
+<hr style="border:0;border-top:1px solid #eadce2;">
+<p><span style="color:#649454;">■</span> 茶帯・黒帯研究会<br>26日（土）9:00〜11:00<br>みやこ町B&amp;G武道場（予定）<br>現役・OB自由参加</p>
+</div>
+</div>
+</details>
   </div>
 </section>
     <section id="about">
