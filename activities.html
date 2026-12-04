@@ -161,6 +161,36 @@ async function loadActivities() {
       card.appendChild(img);
 
     });
+db.auth.getUser().then(({ data }) => {
+  if (data.user?.id !== "5504eb46-2e89-4e76-a4f8-5facceb4b275") return;
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.textContent = "投稿を削除";
+  deleteBtn.style.cssText = "display:block;background:#b83c50;color:white;border:0;border-radius:8px;padding:10px 20px;margin-top:15px;cursor:pointer;";
+
+  deleteBtn.onclick = async () => {
+    if (!confirm("この投稿を削除しますか？")) return;
+
+    deleteBtn.disabled = true;
+
+    const { data: deleted, error } = await db
+      .from("activities")
+      .delete()
+      .eq("id", item.id)
+      .select("id");
+
+    if (error || !deleted?.length) {
+      alert("削除できませんでした。");
+      deleteBtn.disabled = false;
+      return;
+    }
+
+    alert("投稿を削除しました。");
+    loadActivities();
+  };
+
+  card.appendChild(deleteBtn);
+});
 
     list.appendChild(card);
 
