@@ -119,7 +119,49 @@ button {
 <h2>ログイン成功</h2>
 
 <p>活動報告の管理ページ</p>
+<form id="activityForm">
 
+  <h2>🌸 活動報告を投稿</h2>
+
+  <label>稽古日</label>
+
+  <input type="date" id="practiceDate" required>
+
+  <label>道場</label>
+
+  <select id="dojo" required>
+
+    <option value="">道場を選択</option>
+
+    <option>行橋道場</option>
+
+    <option>みやこ道場</option>
+
+    <option>大会・イベント</option>
+
+    <option>その他</option>
+
+  </select>
+
+  <label>タイトル</label>
+
+  <input type="text" id="activityTitle" required>
+
+  <label>コメント</label>
+
+  <textarea id="activityComment" rows="5" required></textarea>
+
+  <label>写真（複数選択可能）</label>
+
+  <input type="file" id="activityImages" accept="image/jpeg,image/png,image/webp" multiple>
+
+  <button type="submit">活動報告を投稿する</button>
+
+  <p id="activityMessage"></p>
+
+</form>
+
+<hr>
 <button id="logoutButton">ログアウト</button>
 
 </div>
@@ -217,7 +259,131 @@ db.auth.getUser().then(({ data }) => {
   showPage(data.user);
 
 });
+document.getElementById("activityForm").addEventListener("submit", async (e) => {
 
+  e.preventDefault();
+
+  const form = e.currentTarget;
+
+  const status = document.getElementById("activityMessage");
+
+  const button = form.querySelector('button[type="submit"]');
+
+  const files = Array.from(document.getElementById("activityImages").files);
+
+  const images = [];
+
+  const uploadedPaths = [];
+
+  const bucket = db.storage.from("activity-images");
+
+  button.disabled = true;
+
+  status.textContent = "投稿中です...";
+
+  try {
+
+    const { data, error: authError } = await db.auth.getUser();
+
+    if (authError || data.user?.id !== adminId) {
+
+      throw new Error("管理者としてログインしてください。");
+
+    }
+
+    for (const file of files) {
+
+      if (file.size > 5 * 1024 * 1024) {
+
+        throw new Error("写真は1枚5MB以内にしてください。");
+
+      }
+
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+
+        throw new Error("JPEG・PNG・WebPの写真を選択してください。");
+
+      }
+
+    }
+
+    for (const file of files) {
+
+      const ext = {
+
+        "image/jpeg": "jpg",
+
+        "image/png": "png",
+
+        "image/webp": "webp"
+
+      }[file.type];
+
+      const path = crypto.randomUUID() + "." + ext;
+
+      const { error } = await bucket.upload(path, file, {
+
+        contentType: file.type,
+
+        upsert: false
+
+      });
+
+      if (error) throw error;
+
+      uploadedPaths.push(path);
+
+      images.push(bucket.getPublicUrl(path).data.publicUrl);
+
+    }
+
+    const { error } = await db.from("activities").insert({
+
+      practice_date: document.getElementById("practiceDate").value,
+
+      dojo: document.getElementById("dojo").value,
+
+      title: document.getElementById("activityTitle").value.trim(),
+
+      comment: document.getElementById("activityComment").value.trim(),
+
+      images: images
+
+    });
+
+    if (error) throw error;
+
+    status.textContent = "🌸 活動報告を投稿しました！";
+
+    form.reset();
+
+  } catch (error) {
+
+    let cleanupFailed = false;
+
+    if (uploadedPaths.length) {
+
+      const result = await bucket.remove(uploadedPaths);
+
+      cleanupFailed = !!result.error;
+
+    }
+
+    status.textContent = "投稿できませんでした：" + error.message;
+
+    if (cleanupFailed) {
+
+      status.textContent += " 写真の削除も確認してください。";
+
+    }
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+})
 </script>
 
 </body>
